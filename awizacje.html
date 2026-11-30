@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SK nexilis – AWIZACJE</title>
+<link rel="icon" href="../assets/sk_icon.png">
+<link rel="stylesheet" href="wspolne.css">
+<style>
+:root{--red:#c8102e;--red2:#e5202f;--orange:#ef7a1a;--green:#078d2d;--ink:#101827;--muted:#667085;--line:#dfe3e8;--bg:#f3f5f8}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px 'Segoe UI',Arial,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit}
+.app{height:100vh;min-width:1000px;display:flex;flex-direction:column}
+.head{height:54px;flex:none;background:#fff;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:3px solid;border-image:linear-gradient(90deg,var(--orange),var(--red)) 1}
+.head img{height:34px}
+.head .sep{width:2px;height:30px;background:var(--red)}
+.head h1{margin:0;font-size:21px;color:var(--red);letter-spacing:.3px;line-height:1}
+.head .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.views{display:flex;gap:4px;margin-left:24px;align-self:flex-end}
+.vtab{border:1px solid var(--line);border-bottom:0;border-radius:7px 7px 0 0;background:#f6f7f9;padding:7px 16px;font-weight:700;font-size:12px;cursor:pointer;color:#344054}
+.vtab.active{background:var(--red);border-color:var(--red);color:#fff}
+.who{margin-left:auto;text-align:right;line-height:1.3;font-size:12px}
+.who b{display:block;font-size:13px}
+.ok{color:var(--green);font-weight:700}.err{color:var(--red);font-weight:700}
+.view{flex:1;min-height:0;padding:8px 10px;display:none}
+.view.active{display:flex;gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.bar{flex:none;background:linear-gradient(90deg,var(--red),var(--red2));color:#fff;padding:8px 14px;font-weight:700;border-radius:7px 7px 0 0}
+.scroll{flex:1;min-height:0;overflow:auto;padding:6px 14px 10px}
+.input{width:100%;height:30px;border:1px solid #d0d5dd;border-radius:6px;padding:3px 9px;background:#fff}
+textarea.input{height:54px;resize:vertical;padding-top:5px}
+.input:focus{outline:2px solid #ef7a1a55;border-color:var(--orange)}
+.input.bad{border-color:var(--red);background:#fff5f5}
+.passin{color:var(--green)!important;font-weight:800}
+.btn{border:1px solid #d0d5dd;background:#f6f7f9;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;color:#172033;white-space:nowrap}
+.btn:hover{filter:brightness(.96)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.orange{background:var(--orange);color:#fff;border-color:var(--orange)}
+.btn.grow{flex:1;font-size:14px}
+/* --- widok: formularz --- */
+.form{width:50%;flex:none}
+.list{flex:1}
+fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:6px 0 10px}
+legend{color:var(--red);font-weight:700;font-size:12px;text-transform:uppercase;padding:6px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.grid .full{grid-column:1/3}
+.f label{display:block;font-size:12px;font-weight:600;color:#344054;margin-bottom:2px}
+label i{color:var(--red);font-style:normal}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid #d0d5dd;border-radius:18px;padding:5px 14px;background:#fff;cursor:pointer;font-weight:700;color:#344054}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip.o.on{background:var(--orange);border-color:var(--orange)}
+.actions{flex:none;display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.tabs{display:flex;gap:4px;padding:8px 8px 0;border-bottom:1px solid var(--line);flex:none}
+.tab{border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:#fff;padding:6px 11px;font-weight:700;font-size:12px;cursor:pointer;color:#344054}
+.tab.active{background:var(--red);border-color:var(--red);color:#fff}
+.toolbar{display:flex;gap:8px;padding:8px;flex:none}
+.tablewrap{flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:collapse}
+thead th{position:sticky;top:0;background:#f2f4f6;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;color:#475467;white-space:nowrap}
+tbody td{padding:6px 8px;border-bottom:1px solid #eceef1;vertical-align:top;line-height:1.35}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f5f9ff}
+tbody tr.sel{background:#fff4ec;box-shadow:inset 3px 0 0 var(--orange)}
+td .s,.s{color:var(--muted);font-size:11px}
+.pass{color:var(--green);font-weight:800}
+.st{display:inline-block;padding:2px 9px;border-radius:10px;font-weight:700;font-size:11px;white-space:nowrap;background:#d8f4df;color:#08772b}
+.st.bad{background:#ffe0e0;color:#b50000}
+.tp{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:700;font-size:11px;background:#e8f0fe;color:#1d5fc2}
+.tp.Gość{background:#e6f6ea;color:#16803c}.tp.Serwis{background:#f3e8fd;color:#7a35b0}.tp.Kurier{background:#fff1e3;color:#c45e00}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.detail{flex:none;max-height:34%;overflow:auto;border-top:1px solid var(--line);padding:8px 12px;font-size:12px;line-height:1.55;background:#fcfcfd}
+.detail .err{display:block;margin-top:4px}
+.detail .grid2{display:grid;grid-template-columns:190px 1fr;gap:2px 8px}.detail .grid2 span:nth-child(odd){color:var(--muted)}.detail h4{margin:0 0 4px;font-size:12px}
+.listactions .btn{padding:7px 10px;font-size:12px}
+.listactions{flex:none;display:flex;gap:8px;padding:8px;border-top:1px solid var(--line)}
+/* --- widok: panel rozbudowany (jak na wzorze, 3 kolumny) --- */
+#v_adv.active{display:grid;grid-template-columns:minmax(320px,1.25fr) minmax(250px,.9fr) minmax(400px,1.7fr);grid-template-rows:minmax(0,1fr) auto;gap:10px}
+.c1{grid-column:1;grid-row:1}.c2{grid-column:2;grid-row:1}.c3{grid-column:3;grid-row:1/3}
+.advact{grid-column:1/3;grid-row:2;display:flex;gap:10px}
+.advact .btn{padding:11px 18px;font-size:14px}
+.advact .btn.red{flex:1.2}.advact .btn.orange{flex:1}
+.pscroll{flex:1;min-height:0;overflow:auto;padding:0 10px 8px}
+.sec{background:linear-gradient(90deg,var(--red),var(--red2) 55%,#e5202f00);color:#fff;font-weight:700;padding:5px 10px;border-radius:6px 0 0 0;margin:8px -2px 6px;font-size:12px;text-transform:uppercase}
+.sec small{font-weight:400;opacity:.85}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);gap:6px;align-items:center;margin:4px 0}
+.ar label{font-size:12px;color:#344054;font-weight:600}
+.ar.top{align-items:start}
+.tcards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tcard{border:1px solid #d0d5dd;border-radius:7px;background:#fff;text-align:center;padding:5px 2px 6px;cursor:pointer;font-weight:600;color:#344054}
+.tcard b{display:block;font-size:22px;line-height:1.2}
+.tcard.on{border:2px solid var(--red);background:#fff6f6;color:var(--red)}
+.radios label,.checks label{display:flex;align-items:center;gap:7px;margin:4px 0;cursor:pointer}
+.radios input,.checks input{accent-color:var(--red);width:15px;height:15px;margin:0}
+.drop{border:1px dashed #b9c0ca;border-radius:7px;padding:10px;text-align:center;color:#5d6674;background:#fafbfc;cursor:pointer;font-size:12px}
+.drop.over{border-color:var(--orange);background:#fff7ef}
+.files{margin-top:6px;font-size:12px}
+.files div{display:flex;justify-content:space-between;gap:6px;padding:3px 6px;border:1px solid var(--line);border-radius:5px;margin-top:3px}
+.files a{color:var(--red);cursor:pointer;font-weight:700;text-decoration:none}
+.advdet{flex:none;border-top:1px solid var(--line);padding:8px 12px;display:grid;grid-template-columns:1fr 118px;gap:10px;max-height:42%;overflow:auto;background:#fcfcfd}
+.advdet .grid2{display:grid;grid-template-columns:160px 1fr;gap:3px 8px;font-size:12px}
+.advdet .grid2 span:nth-child(odd){color:var(--muted)}
+.advdet h4{margin:0 0 6px;font-size:12px}
+.pdfbtn{border:1px solid var(--line);border-radius:8px;background:#fff;text-align:center;padding:10px 4px;cursor:pointer;font-size:11px;color:#344054;align-self:start}
+.pdfbtn b{display:block;margin:0 auto 6px;width:44px;height:52px;border-radius:4px;background:linear-gradient(#e5202f,#c8102e);color:#fff;font-size:12px;line-height:52px}
+.pdfbtn:disabled{opacity:.4;cursor:not-allowed}
+.foot{height:28px;flex:none;display:flex;align-items:center;gap:18px;padding:0 14px 4px;font-size:11px;color:var(--muted)}
+.foot a{color:var(--red);font-weight:700;cursor:pointer;text-decoration:none}
+.modal{position:fixed;inset:0;background:#0b122080;display:none;align-items:center;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.dialog{background:#fff;border-radius:10px;width:540px;max-width:94vw;max-height:90vh;overflow:auto;box-shadow:0 20px 60px #0004}
+.dialog .bar{border-radius:10px 10px 0 0}
+.dialog .in{padding:14px 16px}
+.dialog label{display:block;font-weight:600;margin:10px 0 4px}
+.dialog .hint{font-size:11px;color:var(--muted);margin-top:3px}
+.dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.toast{position:fixed;right:16px;top:64px;z-index:60;display:flex;flex-direction:column;gap:6px}
+.toast div{background:#101827;color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 6px 20px #0003;max-width:440px}
+.toast div.bad{background:var(--red)}.toast div.good{background:var(--green)}
+#print{display:none}
+@media print{
+  body{overflow:visible;background:#fff}
+  .app,.modal,.toast{display:none!important}
+  #print{display:block;font:12px Arial,sans-serif;color:#000}
+  #print h1{font-size:18px;margin:0 0 4px;color:#c8102e}
+  #print table{border-collapse:collapse;width:100%;margin-top:10px}
+  #print th,#print td{border:1px solid #999;padding:5px 7px;text-align:left;vertical-align:top}
+  #print th{background:#eee;width:32%}
+  #print table.big th,#print table.big td{font-size:16px;padding:10px 12px}
+  #print table.big th{width:38%}
+  #print .pass{color:#078d2d;font-weight:700;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <img src="../assets/logo_header.png" alt="SK nexilis">
+    <div class="sep"></div>
+    <div><h1>AWIZACJE</h1><div class="sub">Zgłaszanie wjazdu osób i pojazdów do ochrony</div></div>
+    <nav class="views" id="views"><button class="vtab active" data-v="v_form">FORMULARZ AWIZACJI</button><button class="vtab" data-v="v_adv">PANEL ROZBUDOWANY</button></nav>
+    <div class="who"><b id="hSender">Nadawca nie ustawiony</b><span id="hMail">Gmail: —</span></div>
+    <button class="btn red chatbtn" id="btnChat" style="padding:10px 16px">💬 Czat z ochroną<span class="badge" id="chatBadge" hidden>0</span></button>
+  </header>
+
+  <!-- ================= WIDOK 1: FORMULARZ ================= -->
+  <main class="view active" id="v_form">
+    <section class="card form">
+      <div class="bar">NOWA AWIZACJA</div>
+      <div class="scroll" id="f_box">
+        <fieldset><legend>Typ</legend>
+          <div class="chips" id="f_typ"><button class="chip on" data-v="Gość">♟ Gość</button><button class="chip" data-v="Dostawa">🚚 Dostawa</button><button class="chip" data-v="Serwis">🔧 Serwis</button><button class="chip" data-v="Kurier">📦 Kurier</button></div>
+        </fieldset>
+        <fieldset><legend>Osoba</legend>
+          <div class="grid">
+            <div class="f"><label for="f_imie">Imię i nazwisko <i>*</i></label><input class="input" id="f_imie" list="l_imie" autocomplete="off"></div>
+            <div class="f"><label for="f_firma">Firma</label><input class="input" id="f_firma" list="l_firma" autocomplete="off"></div>
+            <div class="f"><label for="f_telefon">Telefon</label><input class="input" id="f_telefon" autocomplete="off"></div>
+          </div>
+        </fieldset>
+        <fieldset><legend>Przepustka</legend>
+          <div class="grid">
+            <div class="f"><label for="f_rodzaj">Rodzaj przepustki</label><select class="input" id="f_rodzaj"><option>Osobowa</option><option>Na samochód</option><option>Osobowa + samochód</option></select></div>
+            <div class="f"><label for="f_przepustka">Nr przepustki</label><input class="input passin" id="f_przepustka" autocomplete="off"></div>
+          </div>
+        </fieldset>
+        <fieldset><legend>Pojazd</legend>
+          <div class="grid">
+            <div class="f"><label for="f_rejestracja">Nr rejestracyjny <i class="rejStar" hidden>*</i></label><input class="input rej" id="f_rejestracja" list="l_rej" autocomplete="off"></div>
+            <div class="f"><label for="f_model">Marka / model</label><input class="input" id="f_model" autocomplete="off"></div>
+            <div class="f"><label for="f_kolor">Kolor</label><input class="input" id="f_kolor" autocomplete="off"></div>
+          </div>
+        </fieldset>
+        <fieldset><legend>Termin</legend>
+          <div class="chips" id="f_okres" style="margin-bottom:8px"><button class="chip o on" data-v="Jednodniowa">Jednodniowa</button><button class="chip o" data-v="Krótkoterminowa">Do 7 dni</button><button class="chip o" data-v="Długoterminowa">Do 3 miesięcy</button></div>
+          <div class="grid">
+            <div class="f"><label for="f_data_od">Data od <i>*</i></label><input class="input" type="date" id="f_data_od"></div>
+            <div class="f"><label for="f_godzina_od">Godzina od</label><input class="input" type="time" id="f_godzina_od"></div>
+            <div class="f"><label for="f_data_do">Data do</label><input class="input" type="date" id="f_data_do"></div>
+            <div class="f"><label for="f_godzina_do">Godzina do</label><input class="input" type="time" id="f_godzina_do"></div>
+          </div>
+        </fieldset>
+        <fieldset style="border:0"><legend>Wizyta</legend>
+          <div class="grid">
+            <div class="f"><label for="f_cel">Cel wizyty</label><input class="input" id="f_cel" autocomplete="off"></div>
+            <div class="f"><label for="f_miejsce">Miejsce / dział</label><input class="input" id="f_miejsce" autocomplete="off"></div>
+            <div class="f"><label for="f_kontakt">Osoba kontaktowa</label><input class="input" id="f_kontakt" autocomplete="off"></div>
+            <div class="f"><label for="f_telkontakt">Telefon kontaktowy</label><input class="input" id="f_telkontakt" autocomplete="off"></div>
+            <div class="f full"><label for="f_uwagi">Uwagi</label><textarea class="input" id="f_uwagi"></textarea></div>
+          </div>
+        </fieldset>
+      </div>
+      <div class="actions">
+        <button class="btn red grow" data-act="send" data-p="f_">➤ WYŚLIJ DO OCHRONY</button>
+        <button class="btn" data-act="previewForm" data-p="f_">👁 Podgląd</button>
+        <button class="btn orange" data-act="print" data-p="f_">🖨 Drukuj PDF</button>
+        <button class="btn" data-act="clear" data-p="f_">Wyczyść</button>
+      </div>
+    </section>
+
+    <section class="card list">
+      <div class="bar">MOJE AWIZACJE</div>
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-tab="aktywne">AKTYWNE</button>
+        <button class="tab" data-tab="Jednodniowa">JEDNODNIOWE</button>
+        <button class="tab" data-tab="Krótkoterminowa">DO 7 DNI</button>
+        <button class="tab" data-tab="Długoterminowa">DŁUGOTERMINOWE</button>
+        <button class="tab" data-tab="archiwum">ARCHIWUM</button>
+      </nav>
+      <div class="toolbar"><input class="input q" id="q1" placeholder="Szukaj: osoba, firma, rejestracja, przepustka…"><button class="btn" data-act="day">📅 Zapis dnia</button><button class="btn" data-act="reload">⟳</button></div>
+      <div class="tablewrap"><table><thead><tr><th class="chkcol"><input type="checkbox" id="chkAll1" title="Zaznacz wszystkie widoczne"></th><th>Wysłano</th><th>Osoba / Firma</th><th>Rej. / Przepustka</th><th>Termin</th><th>Status</th></tr></thead><tbody id="rows1"></tbody></table></div>
+      <div class="detail" id="detail1">Kliknij awizację na liście, aby zobaczyć szczegóły.</div>
+      <div class="listactions">
+        <button class="btn need" data-act="copy" title="Skopiuj dane do formularza">⧉ Wzór</button>
+        <button class="btn need" data-act="resend" title="Wyślij ponownie do ochrony">➤ Ponów</button>
+        <button class="btn need" data-act="ask" title="Napisz do ochrony w sprawie tej awizacji">💬 Zapytaj</button>
+        <button class="btn need" data-act="preview">👁 Podgląd</button>
+        <button class="btn orange need" data-act="printSel">🖨 PDF</button>
+        <button class="btn red need" data-act="delete" style="margin-left:auto">Usuń</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= WIDOK 2: PANEL ROZBUDOWANY ================= -->
+  <main class="view" id="v_adv">
+    <section class="card c1">
+      <div class="pscroll" id="a_box">
+        <div class="sec">1. Typ awizacji</div>
+        <div class="tcards" id="a_typ">
+          <div class="tcard" data-v="Dostawa"><b>🚚</b>Dostawa</div><div class="tcard on" data-v="Gość"><b>👤</b>Gość</div>
+          <div class="tcard" data-v="Serwis"><b>🔧</b>Serwis</div><div class="tcard" data-v="Kurier"><b>📦</b>Kurier</div>
+        </div>
+        <div class="sec">2. Dane kierowcy / osoby</div>
+        <div class="ar"><label for="a_imie">Imię i nazwisko <i>*</i></label><input class="input" id="a_imie" list="l_imie" autocomplete="off"></div>
+        <div class="ar"><label for="a_telefon">Telefon</label><input class="input" id="a_telefon" autocomplete="off"></div>
+        <div class="ar"><label for="a_email">E-mail</label><input class="input" id="a_email" type="email" autocomplete="off"></div>
+        <div class="ar"><label for="a_firma">Firma</label><input class="input" id="a_firma" list="l_firma" autocomplete="off"></div>
+        <div class="ar"><label for="a_rejestracja">Nr rejestracyjny <i class="rejStar" hidden>*</i></label><input class="input rej" id="a_rejestracja" list="l_rej" autocomplete="off"></div>
+        <div class="ar"><label for="a_przepustka">Nr przepustki</label><input class="input passin" id="a_przepustka" autocomplete="off"></div>
+        <div class="sec">3. Szczegóły wizyty</div>
+        <div class="ar"><label for="a_cel">Cel wizyty</label><input class="input" id="a_cel" autocomplete="off"></div>
+        <div class="ar"><label for="a_kontakt">Osoba kontaktowa</label><input class="input" id="a_kontakt" autocomplete="off"></div>
+        <div class="ar"><label for="a_miejsce">Miejsce dostawy</label><input class="input" id="a_miejsce" autocomplete="off"></div>
+        <div class="ar top"><label for="a_uwagi">Uwagi <span class="s">(opcj.)</span></label><textarea class="input" id="a_uwagi"></textarea></div>
+      </div>
+    </section>
+
+    <section class="card c2">
+      <div class="pscroll">
+        <div class="sec">4. Okres awizacji</div>
+        <div class="radios" id="a_okres">
+          <label><input type="radio" name="a_okres" value="Jednodniowa" checked> Jednodniowa</label>
+          <label><input type="radio" name="a_okres" value="Krótkoterminowa"> Krótkoterminowa (do 7 dni)</label>
+          <label><input type="radio" name="a_okres" value="Długoterminowa"> Długoterminowa (do 3 miesięcy)</label>
+        </div>
+        <div class="ar"><label for="a_data_od">Data od <i>*</i></label><input class="input" type="date" id="a_data_od"></div>
+        <div class="ar"><label for="a_godzina_od">Godzina od</label><input class="input" type="time" id="a_godzina_od"></div>
+        <div class="ar"><label for="a_data_do">Data do</label><input class="input" type="date" id="a_data_do"></div>
+        <div class="ar"><label for="a_godzina_do">Godzina do</label><input class="input" type="time" id="a_godzina_do"></div>
+        <div class="sec">5. Przepustka</div>
+        <div class="ar"><label for="a_rodzaj">Rodzaj</label><select class="input" id="a_rodzaj"><option>Osobowa</option><option>Na samochód</option><option>Osobowa + samochód</option></select></div>
+        <div class="ar"><label for="a_wydana">Wydana przez</label><input class="input" id="a_wydana" autocomplete="off"></div>
+        <div class="s" style="margin:6px 0 2px;font-weight:600;color:#344054">Dodatkowe uprawnienia:</div>
+        <div class="checks" id="a_upr">
+          <label><input type="checkbox" value="Dostęp do magazynu"> Dostęp do magazynu</label>
+          <label><input type="checkbox" value="Wózek widłowy"> Wózek widłowy</label>
+          <label><input type="checkbox" value="Strefa zabezpieczona"> Strefa zabezpieczona</label>
+        </div>
+        <div class="sec">6. Załączniki <small>(opcjonalnie)</small></div>
+        <div class="drop" id="a_drop">📎 Przeciągnij pliki tutaj lub kliknij, aby wybrać<br><span class="s">PDF, JPG, PNG (razem max. 10 MB)</span></div>
+        <input type="file" id="a_file" hidden multiple accept=".pdf,.jpg,.jpeg,.png">
+        <div class="files" id="a_files"></div>
+      </div>
+    </section>
+
+    <div class="advact">
+      <button class="btn red" data-act="send" data-p="a_">➤ Wyślij awizację</button>
+      <button class="btn" data-act="previewForm" data-p="a_">👁 Podgląd</button>
+      <button class="btn orange" data-act="print" data-p="a_">🖨 Drukuj PDF</button>
+      <button class="btn" data-act="clear" data-p="a_">🗑 Wyczyść formularz</button>
+    </div>
+
+    <section class="card c3">
+      <div class="bar">7. WYSŁANE AWIZACJE</div>
+      <div class="toolbar"><input class="input q" id="q2" placeholder="Szukaj…"><button class="btn" data-act="day">📅 Zapis dnia</button><button class="btn" data-act="reload">⟳ Odśwież</button></div>
+      <div class="tablewrap"><table><thead><tr><th class="chkcol"><input type="checkbox" id="chkAll2" title="Zaznacz wszystkie widoczne"></th><th>Lp.</th><th>Data wysłania</th><th>Typ</th><th>Imię i nazwisko / Firma</th><th>Status</th><th>Okres</th></tr></thead><tbody id="rows2"></tbody></table></div>
+      <div class="advdet">
+        <div id="detail2">Kliknij awizację na liście, aby zobaczyć szczegóły.</div>
+        <div>
+          <button class="pdfbtn need" data-act="printSel"><b>PDF</b>Pobierz PDF</button>
+          <button class="btn need" data-act="preview" style="width:100%;margin-top:6px;padding:6px 4px;font-size:11px">👁 Podgląd</button>
+          <button class="btn need" data-act="copy" style="width:100%;margin-top:6px;padding:6px 4px;font-size:11px">⧉ Jako wzór</button>
+          <button class="btn need" data-act="resend" style="width:100%;margin-top:6px;padding:6px 4px;font-size:11px">➤ Wyślij ponownie</button>
+          <button class="btn need" data-act="ask" style="width:100%;margin-top:6px;padding:6px 4px;font-size:11px">💬 Zapytaj ochronę</button>
+          <button class="btn red need" data-act="delete" style="width:100%;margin-top:6px;padding:6px 4px;font-size:11px">Usuń</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot"><a id="btnSettings">⚙ Ustawienia Gmail / nadawca</a><span id="fStatus"></span><span style="margin-left:auto">SK nexilis • Awizacje</span></footer>
+</div>
+
+<datalist id="l_imie"></datalist><datalist id="l_firma"></datalist><datalist id="l_rej"></datalist>
+
+<div class="modal" id="mSettings">
+  <div class="dialog">
+    <div class="bar">USTAWIENIA – WYSYŁKA AWIZACJI</div>
+    <div class="in">
+      <label for="cfEmail">1. Twój e-mail (Gmail tego komputera)</label><input class="input" id="cfEmail" type="email" autocomplete="off">
+      <label for="cfTo">2. E-mail ochrony</label><input class="input" id="cfTo" autocomplete="off">
+      <label for="cfPass">3. Hasło aplikacji Google do Twojego e-maila</label><input class="input" id="cfPass" type="password" autocomplete="new-password">
+      <div class="hint" id="cfPassHint"></div>
+      <label for="cfNadawca">Twoja nazwa (opcjonalnie)</label><input class="input" id="cfNadawca" autocomplete="off" placeholder="np. dział i imię i nazwisko">
+      <div class="hint">Widoczna w Ochronie przy awizacjach i w czacie. Twój e-mail musi być dopisany w Ochronie na liście komputerów Awizacji.</div>
+      <div class="row"><button class="btn" id="cfTest">Testuj połączenie</button><button class="btn" data-close>Anuluj</button><button class="btn red" id="cfSave">Zapisz</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="mConfirm"><div class="dialog" style="width:420px"><div class="bar" id="cfmTitle">POTWIERDŹ</div><div class="in"><div id="cfmText"></div><div class="row"><button class="btn" data-close>Anuluj</button><button class="btn red" id="cfmOk">OK</button></div></div></div></div>
+<div class="modal" id="mPreview">
+  <div class="dialog pvdialog">
+    <div class="bar">PODGLĄD AWIZACJI</div>
+    <div class="pvbody" id="pvBody"></div>
+    <div class="row"><button class="btn" data-close>Zamknij</button><button class="btn red" id="pvPrint">🖨 Drukuj / zapisz PDF</button></div>
+  </div>
+</div>
+<div class="modal" id="mDay">
+  <div class="dialog" style="width:480px">
+    <div class="bar">ZAPIS CAŁEGO DNIA</div>
+    <div class="in">
+      <label for="dayDate">Dzień</label><input class="input" type="date" id="dayDate">
+      <p id="dayInfo" style="margin:10px 0 0"></p>
+      <div class="hint">PDF: w oknie drukowania wybierz „Microsoft Print to PDF”. Excel: plik trafia do Dokumenty\SK nexilis - zapisy.</div>
+      <div class="row"><button class="btn" id="dayFolder">📂 Otwórz folder</button><button class="btn" data-close>Zamknij</button><button class="btn" id="dayCsv">📊 Zapisz do Excela</button><button class="btn red" id="dayPdf">🖨 PDF</button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="print"></div>
+
+<script src="wspolne.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const api = () => (window.pywebview && window.pywebview.api) ? window.pywebview.api : null;
+const FIELDS = ['imie','firma','telefon','email','przepustka','rejestracja','model','kolor','data_od','godzina_od','data_do','godzina_do','cel','miejsce','kontakt','telkontakt','uwagi','wydana'];
+const S = {f_: {typ: 'Gość', okres: 'Jednodniowa'}, a_: {typ: 'Gość', okres: 'Jednodniowa', files: []}};
+let rows = [], tab = 'aktywne', selId = null, cfg = {};
+const MAXB = 10 * 1024 * 1024;
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayIso = () => iso(new Date());
+function pd(s){ s = String(s||'').trim(); let m;
+  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return `${m[1]}-${m[2]}-${m[3]}`;
+  if ((m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/))) return `${m[3]}-${pad(m[2])}-${pad(m[1])}`; return ''; }
+const plDate = s => { const d = pd(s); return d ? d.split('-').reverse().join('.') : ''; };
+const addDays = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); };
+const endOf = a => pd(a.data_do) || pd(a.data_od);
+const term = a => plDate(a.data_od) + (endOf(a) && endOf(a) !== pd(a.data_od) ? ' – ' + plDate(endOf(a)) : '');
+const okresShort = o => o === 'Jednodniowa' ? 'Jednodniowa' : o === 'Krótkoterminowa' ? 'Do 7 dni' : o === 'Długoterminowa' ? 'Długoterminowa' : (o || '');
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' kB';
+
+function toast(msg, kind=''){ const d = document.createElement('div'); d.className = kind; d.textContent = msg; $('toast').appendChild(d); while ($('toast').children.length > 3) $('toast').firstChild.remove(); setTimeout(() => d.remove(), kind === 'bad' ? 8000 : 3500); }
+function modal(id, show=true){ $(id).classList.toggle('show', show); }
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').classList.remove('show'));
+function confirmBox(title, html){ return new Promise(res => { $('cfmTitle').textContent = title; $('cfmText').innerHTML = html; modal('mConfirm');
+  $('cfmOk').onclick = () => { modal('mConfirm', false); res(true); };
+  $('mConfirm').querySelector('[data-close]').onclick = () => { modal('mConfirm', false); res(false); }; }); }
+
+/* ---------- widoki ---------- */
+function showView(id){ document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
+  document.querySelectorAll('.vtab').forEach(b => b.classList.toggle('active', b.dataset.v === id)); try { localStorage.setItem('skView', id); } catch(e) {} }
+$('views').onclick = e => { const b = e.target.closest('.vtab'); if (b) showView(b.dataset.v); };
+const P = () => $('v_adv').classList.contains('active') ? 'a_' : 'f_';
+
+/* ---------- formularze (wspolna logika dla obu widokow, prefiks f_ albo a_) ---------- */
+const el = (p, f) => $(p + f);
+function setTyp(p, v){ S[p].typ = v; $(p + 'typ').querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x.dataset.v === v)); }
+function setOkres(p, v){ S[p].okres = v;
+  if (p === 'f_') $('f_okres').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+  else document.querySelectorAll('input[name="a_okres"]').forEach(r => r.checked = r.value === v); }
+function autoEnd(p, force){ const od = el(p,'data_od').value; if (!od) return; const o = S[p].okres;
+  const max = o === 'Jednodniowa' ? 0 : o === 'Krótkoterminowa' ? 6 : 89; const cur = el(p,'data_do').value;
+  if (force || !cur || cur < od || cur > addDays(od, max)) el(p,'data_do').value = addDays(od, max); }
+const needCar = p => el(p,'rodzaj').value !== 'Osobowa';
+const starUpd = p => $('v_' + (p === 'f_' ? 'form' : 'adv')).querySelectorAll('.rejStar').forEach(s => s.hidden = !needCar(p));
+
+['f_', 'a_'].forEach(p => {
+  $(p + 'typ').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; e.preventDefault(); setTyp(p, b.dataset.v); });
+  if (p === 'f_') $('f_okres').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; e.preventDefault(); setOkres(p, b.dataset.v); autoEnd(p, true); };
+  else $('a_okres').onchange = e => { setOkres(p, e.target.value); autoEnd(p, true); };
+  el(p,'data_od').addEventListener('change', () => autoEnd(p, false));
+  el(p,'data_do').addEventListener('change', () => { const od = el(p,'data_od').value, dd = el(p,'data_do').value; if (!od || !dd) return;
+    const n = Math.round((new Date(dd) - new Date(od)) / 864e5) + 1; setOkres(p, n <= 1 ? 'Jednodniowa' : n <= 7 ? 'Krótkoterminowa' : 'Długoterminowa'); });
+  el(p,'rodzaj').addEventListener('change', () => starUpd(p));
+  el(p,'rejestracja').addEventListener('input', e => { const i = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(i, i); });
+  el(p,'imie').addEventListener('change', () => remember(p));
+  el(p,'rejestracja').addEventListener('change', () => { const r = rows.find(x => x.rejestracja === el(p,'rejestracja').value.trim()); if (!r) return;
+    ['model','kolor'].forEach(k => { const e = el(p,k); if (e && !e.value) e.value = r[k] || ''; }); });
+});
+
+function clearForm(p){ FIELDS.forEach(f => { const e = el(p,f); if (e) e.value = ''; }); el(p,'rodzaj').value = 'Osobowa'; starUpd(p);
+  setTyp(p, 'Gość'); setOkres(p, 'Jednodniowa'); el(p,'data_od').value = todayIso(); autoEnd(p, true);
+  if (p === 'a_') { $('a_upr').querySelectorAll('input').forEach(c => c.checked = false); S.a_.files = []; drawFiles(); el(p,'wydana').value = cfg.nadawca || ''; }
+  document.querySelectorAll(`#v_${p === 'f_' ? 'form' : 'adv'} .input.bad`).forEach(x => x.classList.remove('bad')); $(p + 'box').scrollTop = 0; }
+function readForm(p){ const a = {typ: S[p].typ, okres: S[p].okres, rodzaj_przepustki: el(p,'rodzaj').value};
+  FIELDS.forEach(f => { const e = el(p,f); a[f] = e ? e.value.trim() : ''; });
+  a.rejestracja = a.rejestracja.toUpperCase().replace(/\s+/g, ' '); if (!a.data_do) a.data_do = a.data_od;
+  if (p === 'a_') { a.uprawnienia = [...$('a_upr').querySelectorAll('input:checked')].map(c => c.value); a.wydana_przez = a.wydana; }
+  delete a.wydana; return a; }
+function fillForm(p, a, withDates){ FIELDS.forEach(f => { const e = el(p,f); if (!e || (!withDates && /^(data|godzina)_/.test(f))) return;
+    e.value = f === 'wydana' ? (a.wydana_przez || cfg.nadawca || '') : (a[f] || ''); });
+  el(p,'rodzaj').value = a.rodzaj_przepustki || 'Osobowa'; starUpd(p); setTyp(p, a.typ || 'Gość');
+  if (p === 'a_') $('a_upr').querySelectorAll('input').forEach(c => c.checked = (a.uprawnienia || []).includes(c.value)); }
+function validate(p, a){ document.querySelectorAll('.input.bad').forEach(x => x.classList.remove('bad')); const bad = [];
+  if (!a.imie) bad.push(['imie', 'Wpisz imię i nazwisko.']);
+  if (needCar(p) && !a.rejestracja) bad.push(['rejestracja', 'Przy przepustce na samochód wpisz nr rejestracyjny.']);
+  if (!a.data_od) bad.push(['data_od', 'Wpisz datę przyjazdu.']);
+  if (a.data_od && a.data_do < a.data_od) bad.push(['data_do', 'Data „do” jest wcześniejsza niż „od”.']);
+  if (a.data_od && a.data_od < todayIso()) bad.push(['data_od', 'Data przyjazdu jest w przeszłości.']);
+  if (a.data_od && a.data_do > addDays(a.data_od, 92)) bad.push(['data_do', 'Awizacja może trwać najwyżej 3 miesiące.']);
+  if (a.email && !/^\S+@\S+\.\S+$/.test(a.email)) bad.push(['email', 'Niepoprawny adres e-mail.']);
+  bad.forEach(([f]) => el(p,f) && el(p,f).classList.add('bad'));
+  if (bad.length) { el(p, bad[0][0]).focus(); toast(bad[0][1], 'bad'); } return !bad.length; }
+
+/* pamiec osob i pojazdow */
+function fillLists(){ const uniq = k => [...new Set(rows.map(r => r[k]).filter(Boolean))].slice(0, 300).map(v => `<option value="${esc(v)}">`).join('');
+  $('l_imie').innerHTML = uniq('imie'); $('l_firma').innerHTML = uniq('firma'); $('l_rej').innerHTML = uniq('rejestracja'); }
+function remember(p){ const r = rows.find(x => x.imie === el(p,'imie').value.trim()); if (!r) return; let n = 0;
+  ['firma','telefon','email','przepustka'].forEach(k => { const e = el(p,k); if (e && !e.value && r[k]) { e.value = r[k]; n++; } });
+  if (!el(p,'rejestracja').value && r.rejestracja) { ['rejestracja','model','kolor'].forEach(k => { const e = el(p,k); if (e) e.value = r[k] || ''; }); el(p,'rodzaj').value = r.rodzaj_przepustki || el(p,'rodzaj').value; starUpd(p); n++; }
+  if (n) toast('Uzupełniono dane z poprzedniej awizacji – sprawdź je.'); }
+
+/* ---------- zalaczniki (panel rozbudowany) ---------- */
+const total = () => S.a_.files.reduce((n, f) => n + f.size, 0);
+function drawFiles(){ $('a_files').innerHTML = S.a_.files.map((f, i) => `<div><span>📄 ${esc(f.nazwa)} <span class="s">${kb(f.size)}</span></span><a data-i="${i}" title="Usuń">✕</a></div>`).join(''); }
+$('a_files').onclick = e => { const a = e.target.closest('a[data-i]'); if (a) { S.a_.files.splice(+a.dataset.i, 1); drawFiles(); } };
+function addFiles(list){ [...list].forEach(f => {
+  if (!/\.(pdf|jpe?g|png)$/i.test(f.name)) { toast('Dozwolone tylko PDF, JPG, PNG: ' + f.name, 'bad'); return; }
+  if (total() + f.size > MAXB) { toast('Załączniki razem mogą mieć max. 10 MB.', 'bad'); return; }
+  const r = new FileReader(); r.onload = () => { S.a_.files.push({nazwa: f.name, typ: f.type || 'application/octet-stream', size: f.size, dane: String(r.result).split(',')[1]}); drawFiles(); }; r.readAsDataURL(f); }); }
+$('a_drop').onclick = () => $('a_file').click();
+$('a_file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+['dragenter','dragover'].forEach(t => $('a_drop').addEventListener(t, e => { e.preventDefault(); $('a_drop').classList.add('over'); }));
+['dragleave','drop'].forEach(t => $('a_drop').addEventListener(t, e => { e.preventDefault(); $('a_drop').classList.remove('over'); }));
+$('a_drop').addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+/* ---------- lista (oba widoki) ---------- */
+const ended = a => (endOf(a) || '9999') < todayIso();
+const inTab = a => tab === 'archiwum' ? ended(a) : !ended(a) && (tab === 'aktywne' || a.okres === tab);
+const hit = (a, q) => !q || [a.imie, a.firma, a.rejestracja, a.przepustka, a.cel, a.numer].join(' ').toLowerCase().includes(q);
+function detailHtml(a, wide){
+  const R = [['Typ', `<span class="tp ${esc(a.typ)}">${esc(a.typ)}</span>`], ['Imię i nazwisko / Firma', esc(a.imie) + (a.firma ? ' (' + esc(a.firma) + ')' : '')],
+    ['Nr rejestracyjny / Przepustka', esc(a.rejestracja || '—') + ' / <span class="pass">' + esc(a.przepustka || '—') + '</span>'], ['Cel wizyty', esc(a.cel || '—')],
+    ['Okres', esc(term(a)) + (a.godzina_od ? ' ' + esc(a.godzina_od) : '') + (a.godzina_do ? ' – ' + esc(a.godzina_do) : '') + ' <span class="s">(' + esc(okresShort(a.okres)) + ')</span>'],
+    ['Status', `<span class="st ${a.status === 'Wysłana' ? '' : 'bad'}">${esc(a.status || '—')}</span>`]];
+  if (a.uprawnienia && a.uprawnienia.length) R.push(['Uprawnienia', esc(a.uprawnienia.join(', '))]);
+  if (a.zalaczniki_nazwy && a.zalaczniki_nazwy.length) R.push(['Załączniki', esc(a.zalaczniki_nazwy.join(', '))]);
+  if (a.uwagi) R.push(['Uwagi', esc(a.uwagi)]);
+  if (a.blad) R.push(['Błąd', '<span class="err">' + esc(a.blad) + '</span>']);
+  return `<h4>Szczegóły wybranej awizacji <span class="s">nr ${esc(a.numer)}</span></h4><div class="grid2">${R.map(r => `<span>${r[0]}:</span><span>${r[1]}</span>`).join('')}</div>`; }
+function render(){
+  const q1 = $('q1').value.trim().toLowerCase(), q2 = $('q2').value.trim().toLowerCase();
+  const l1 = rows.filter(a => inTab(a) && hit(a, q1)), l2 = rows.filter(a => hit(a, q2));
+  const sel = a => (a.id === selId ? 'sel ' : '') + (checked.has(a.id) ? 'checked' : '');
+  const chkTd = a => `<td class="chkcol"><input type="checkbox" class="chk" ${checked.has(a.id) ? 'checked' : ''}></td>`;
+  $('chkAll1').checked = l1.length > 0 && l1.every(a => checked.has(a.id)); $('chkAll2').checked = l2.length > 0 && l2.every(a => checked.has(a.id));
+  $('rows1').innerHTML = l1.length ? l1.map(a => `<tr data-id="${esc(a.id)}" class="${sel(a)}">${chkTd(a)}
+    <td>${esc(plDate(a.utworzono))}<div class="s">${esc(String(a.utworzono || '').slice(11, 16))}</div></td>
+    <td><b>${esc(a.imie)}</b><div class="s">${esc(a.firma)}</div></td>
+    <td><b>${esc(a.rejestracja || '—')}</b><div class="pass">${esc(a.przepustka || '')}</div></td>
+    <td>${esc(term(a))}<div class="s">${esc(okresShort(a.okres))}</div></td>
+    <td><span class="st ${a.status === 'Wysłana' ? '' : 'bad'}">${esc(a.status || '—')}</span></td></tr>`).join('')
+    : `<tr><td colspan="6" class="empty">${rows.length ? 'Brak awizacji w tej zakładce.' : 'Nie wysłano jeszcze żadnej awizacji.'}</td></tr>`;
+  $('rows2').innerHTML = l2.length ? l2.map((a, i) => `<tr data-id="${esc(a.id)}" class="${sel(a)}">${chkTd(a)}
+    <td>${i + 1}</td><td>${esc(plDate(a.utworzono))} ${esc(String(a.utworzono || '').slice(11, 16))}</td><td><span class="tp ${esc(a.typ)}">${esc(a.typ)}</span></td>
+    <td>${esc(a.imie)}${a.firma ? ' <span class="s">(' + esc(a.firma) + ')</span>' : ''}</td>
+    <td><span class="st ${a.status === 'Wysłana' ? '' : 'bad'}">${esc(a.status || '—')}</span></td><td>${esc(okresShort(a.okres))}</td></tr>`).join('')
+    : `<tr><td colspan="7" class="empty">${rows.length ? 'Nic nie znaleziono.' : 'Nie wysłano jeszcze żadnej awizacji.'}</td></tr>`;
+  const a = rows.find(x => x.id === selId);
+  document.querySelectorAll('.need').forEach(b => b.disabled = !a);
+  document.querySelectorAll('[data-act="delete"]').forEach(b => { b.disabled = !a && !checked.size; b.textContent = checked.size ? `Usuń zaznaczone (${checked.size})` : 'Usuń'; });
+  $('detail1').innerHTML = a ? detailHtml(a) : 'Kliknij awizację na liście, aby zobaczyć szczegóły.';
+  $('detail2').innerHTML = a ? detailHtml(a) : 'Kliknij awizację na liście, aby zobaczyć szczegóły.'; }
+async function load(){ const A = api(); if (A) { try { rows = await A.list_awizacje() || []; } catch(e) { toast('Błąd odczytu: ' + e, 'bad'); } } fillLists(); render(); }
+$('tabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b)); tab = b.dataset.tab; render(); };
+const checked = new Set();
+let lastClick = {id: null, t: 0};
+['rows1','rows2'].forEach(id => {
+  $(id).onclick = e => { const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+    if (e.target.classList.contains('chk')) { e.target.checked ? checked.add(tr.dataset.id) : checked.delete(tr.dataset.id); render(); return; }
+    const rid = tr.dataset.id, dbl = rid === lastClick.id && Date.now() - lastClick.t < 450; lastClick = {id: rid, t: Date.now()};
+    selId = rid; render(); if (dbl) preview(rid); }; });
+$('chkAll1').onchange = e => { const q = $('q1').value.trim().toLowerCase(); rows.filter(a => inTab(a) && hit(a, q)).forEach(a => e.target.checked ? checked.add(a.id) : checked.delete(a.id)); render(); };
+$('chkAll2').onchange = e => { const q = $('q2').value.trim().toLowerCase(); rows.filter(a => hit(a, q)).forEach(a => e.target.checked ? checked.add(a.id) : checked.delete(a.id)); render(); };
+$('q1').oninput = render; $('q2').oninput = render;
+
+/* ---------- akcje ---------- */
+async function send(p){ const a = readForm(p); if (!validate(p, a)) return; const A = api();
+  if (!A) { toast('Podgląd – wysyłka działa w programie.'); return; }
+  if (!cfg.email || !cfg.has_password || !cfg.recipients) { toast('Najpierw ustaw Gmail i e-mail ochrony.', 'bad'); openSettings(); return; }
+  if (p === 'a_' && S.a_.files.length) a.zalaczniki = S.a_.files.map(f => ({nazwa: f.nazwa, typ: f.typ, dane: f.dane}));
+  const btns = document.querySelectorAll(`[data-act="send"]`); btns.forEach(b => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = 'Wysyłam…'; });
+  try { const r = await A.send_awizacja(a);
+    if (r.ok) { toast('Awizacja wysłana do ochrony.', 'good'); clearForm(p); selId = r.record.id; }
+    else if (r.saved) { toast('Zapisano, ale NIE wysłano: ' + r.error, 'bad'); selId = r.record.id; }
+    else toast(r.error, 'bad');
+  } catch(e) { toast('Błąd: ' + e, 'bad'); }
+  finally { btns.forEach(b => { b.disabled = false; b.textContent = b.dataset.t; }); }
+  await load(); }
+function doPrint(html){ $('print').innerHTML = html; setTimeout(() => window.print(), 50); }
+function printCard(a){ doPrint(SK.card({nadawca: cfg.nadawca, ...a})); }
+let pvA = null;
+function preview(id){ const a = id ? rows.find(x => x.id === id) : current(); if (!a) return; pvA = a; $('pvBody').innerHTML = SK.card({nadawca: cfg.nadawca, ...a}); modal('mPreview'); }
+function previewForm(p){ const a = readForm(p); if (!a.imie) { toast('Formularz jest pusty.', 'bad'); return; } pvA = a; $('pvBody').innerHTML = SK.card({nadawca: cfg.nadawca, ...a}); modal('mPreview'); }
+
+/* ---------- zapis calego dnia (PDF + Excel) ---------- */
+const DAYCOLS = [['Wysłano', a => SK.dt(a.utworzono)], ['Osoba', a => a.imie], ['Firma', a => a.firma], ['Nr rejestracyjny', a => a.rejestracja], ['Nr przepustki', a => a.przepustka, 'pass'],
+  ['Typ', a => a.typ], ['Cel wizyty', a => a.cel], ['Termin', a => term(a) + (a.godzina_od ? ' ' + a.godzina_od : '')], ['Status', a => a.status]];
+const dayList = d => rows.filter(a => SK.inDay(a, d) || pd(a.utworzono) === d);
+function dayInfo(){ const d = $('dayDate').value || todayIso(), l = dayList(d);
+  $('dayInfo').innerHTML = `Awizacji w dniu ${esc(plDate(d))}: <b>${l.length}</b> (wysłanych tego dnia: ${l.filter(a => pd(a.utworzono) === d).length})`; }
+function openDay(){ $('dayDate').value = todayIso(); dayInfo(); modal('mDay'); }
+const current = () => rows.find(x => x.id === selId);
+const ACT = {
+  send: p => send(p),
+  clear: p => clearForm(p),
+  print: p => { const a = readForm(p); if (!a.imie) { toast('Formularz jest pusty.', 'bad'); return; } printCard(a); },
+  reload: () => load(),
+  printSel: () => { const a = current(); if (a) printCard(a); },
+  preview: () => preview(),
+  previewForm: p => previewForm(p),
+  day: () => openDay(),
+  ask: () => { const a = current(); if (a) SKChat.open(null, {numer: a.numer, imie: a.imie, rejestracja: a.rejestracja}); },
+  copy: () => { const a = current(); if (!a) return; const p = P(); fillForm(p, a, false); setOkres(p, a.okres || 'Jednodniowa'); el(p,'data_od').value = todayIso(); autoEnd(p, true); toast('Dane skopiowane do formularza – ustaw termin i wyślij.'); },
+  resend: async () => { const A = api(); if (!A || !selId) return; document.querySelectorAll('[data-act="resend"]').forEach(b => b.disabled = true);
+    const r = await A.resend(selId); toast(r.ok ? 'Wysłano ponownie.' : 'Nie wysłano: ' + r.error, r.ok ? 'good' : 'bad'); await load(); },
+  delete: async () => { const ids = checked.size ? [...checked].filter(id => rows.some(r => r.id === id)) : (current() ? [selId] : []); if (!ids.length) return;
+    const what = ids.length === 1 ? `awizację <b>${esc((rows.find(r => r.id === ids[0]) || {}).imie)}</b>` : `zaznaczone awizacje: <b>${ids.length}</b>`;
+    if (!await confirmBox('USUŃ Z LISTY', `Usunąć ${what} z Twojej listy?<br><small>Nie cofa to wiadomości wysłanej do ochrony.</small>`)) return;
+    const A = api(); if (A) await A.delete_awizacje(ids); else rows = rows.filter(r => !ids.includes(r.id));
+    checked.clear(); if (ids.includes(selId)) selId = null; toast('Usunięto: ' + ids.length, 'good'); await load(); },
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) ACT[b.dataset.act](b.dataset.p); });
+
+/* ---------- ustawienia ---------- */
+async function loadCfg(){ const A = api(); if (!A) return; try { cfg = await A.get_config(); } catch(e) { cfg = {}; }
+  $('hSender').textContent = cfg.nadawca || 'Nadawca nie ustawiony';
+  $('hMail').innerHTML = cfg.email && cfg.has_password ? 'Gmail: <span class="ok">' + esc(cfg.email) + '</span>' : 'Gmail: <span class="err">nie ustawiono</span>';
+  $('fStatus').textContent = cfg.recipients ? 'Ochrona: ' + cfg.recipients : 'Brak adresu ochrony';
+  if (!$('a_wydana').value) $('a_wydana').value = cfg.nadawca || ''; }
+async function openSettings(){ await loadCfg();
+  $('cfNadawca').value = cfg.nadawca || ''; $('cfEmail').value = cfg.email || ''; $('cfPass').value = ''; $('cfTo').value = cfg.recipients || '';
+  $('cfPassHint').textContent = cfg.has_password ? 'Hasło jest zapisane. Zostaw puste, aby go nie zmieniać.' : '16 znaków z Konto Google → Bezpieczeństwo → Hasła aplikacji (wymaga weryfikacji dwuetapowej).';
+  modal('mSettings'); $('cfNadawca').focus(); }
+async function saveSettings(test){ const A = api(); if (!A) { toast('Ustawienia działają w programie.'); return false; }
+  const email = $('cfEmail').value.trim(); if (!/^\S+@\S+\.\S+$/.test(email)) { toast('Wpisz poprawny adres Gmail.', 'bad'); return false; }
+  if (!/\S+@\S+/.test($('cfTo').value)) { toast('Wpisz e-mail ochrony.', 'bad'); return false; }
+  await A.save_config({email, password: $('cfPass').value, recipients: $('cfTo').value, nadawca: $('cfNadawca').value});
+  await loadCfg();
+  if (test) { $('cfTest').disabled = true; const r = await A.test_connection(); $('cfTest').disabled = false; toast(r.ok ? 'Połączenie z Gmail działa.' : r.error, r.ok ? 'good' : 'bad'); }
+  return true; }
+$('btnSettings').onclick = openSettings;
+$('pvPrint').onclick = () => { if (pvA) printCard(pvA); };
+$('dayDate').onchange = dayInfo;
+$('dayPdf').onclick = () => { const d = $('dayDate').value || todayIso(), l = dayList(d);
+  doPrint(SK.dayHeader('ZAPIS DNIA – AWIZACJE', d, `awizacji: ${l.length}${cfg.nadawca ? ' • nadawca: ' + esc(cfg.nadawca) : ''}`) + SK.dayTable(l, DAYCOLS)); };
+$('dayCsv').onclick = async () => { const d = $('dayDate').value || todayIso(); await SK.saveFile(`Zapis dnia ${d} - Awizacje.csv`, SK.csv(dayList(d), DAYCOLS), toast); };
+$('dayFolder').onclick = async () => { const A = api(); if (A) { const r = await A.open_folder(); toast('Folder: ' + r.path); } else toast('Folder zapisów działa w programie.'); };
+$('cfSave').onclick = async () => { if (await saveSettings(false)) { modal('mSettings', false); toast('Zapisano ustawienia.', 'good'); } };
+$('cfTest').onclick = () => saveSettings(true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show')); });
+
+$('btnChat').onclick = () => SKChat.toggle();
+SKChat.init({multi: false, badge: $('chatBadge'), toast, title: 'z ochroną',
+  onRef: numer => { const a = rows.find(x => x.numer === numer); if (a) { selId = a.id; render(); preview(a.id); } }});
+let chatTimer = null, chatFirst = true;
+async function pollChat(){ const A = api(); if (!A || !cfg.email || !cfg.has_password || !cfg.recipients) return;
+  try { const r = await A.fetch_chat(); if (r.ok && r.chat_new) { if (chatFirst) SKChat.reload(); else SKChat.incoming(r.chat_new); } } catch(e) {}
+  chatFirst = false; }
+async function start(){ await loadCfg(); await load(); await SKChat.reload(); if (!cfg.email || !cfg.has_password || !cfg.recipients) openSettings();
+  await pollChat(); if (!chatTimer) chatTimer = setInterval(pollChat, 15000); }
+clearForm('f_'); clearForm('a_');
+try { const v = localStorage.getItem('skView'); if (v === 'v_adv' || location.search.includes('view=advanced')) showView('v_adv'); } catch(e) {}
+if (api()) start(); else { window.addEventListener('pywebviewready', start); render(); }
+</script>
+</body>
+</html>
