@@ -52,19 +52,55 @@ jobs:
           foreach ($f in 'sk.ico','sk_icon.png','truck.png','driver.svg','logo.png') { Put $f 'assets' $false }
           python -m py_compile main.py Ochrona.py Awizacje.py
 
+      # Uszkodzona ikona powoduje EXE bez manifestu Windows -> blad "porzadkowa 380" (LoadIconMetric).
+      # Dlatego ikone robimy od nowa z PNG i sprawdzamy ja przed uzyciem.
+      - name: Przygotuj ikonę
+        shell: pwsh
+        run: |
+          $py = @'
+          import os
+          from PIL import Image
+          for src in ('assets/sk_icon.png', 'assets/sk.ico', 'assets/logo_header.png'):
+              if not os.path.exists(src):
+                  continue
+              try:
+                  im = Image.open(src).convert('RGBA')
+                  side = max(im.size)
+                  sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+                  sq.paste(im, ((side - im.size[0]) // 2, (side - im.size[1]) // 2), im)
+                  sq.save('build_icon.ico', format='ICO', sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+                  check = Image.open('build_icon.ico'); check.load()
+                  assert check.format == 'ICO'
+                  print('Ikona OK, zrobiona z', src)
+                  break
+              except Exception as e:
+                  print('Nie da sie uzyc', src, '-', e)
+                  if os.path.exists('build_icon.ico'):
+                      os.remove('build_icon.ico')
+          else:
+              print('Brak poprawnej ikony - programy beda mialy ikone domyslna')
+          '@
+          Set-Content -Path make_icon.py -Value $py -Encoding utf8
+          python make_icon.py
+          exit 0
+
       - name: Buduj Ochrona.exe i Awizacje.exe
         shell: pwsh
         run: |
-          $icon = @()
-          if (Test-Path 'assets/sk.ico') { $icon = @('--icon', 'assets/sk.ico') }
-          elseif (Test-Path 'assets/sk_icon.png') { $icon = @('--icon', 'assets/sk_icon.png') }
+          function HasManifest($exe) {
+            $t = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($exe))
+            return $t.Contains('Microsoft.Windows.Common-Controls')
+          }
+          $icon = @(); if (Test-Path 'build_icon.ico') { $icon = @('--icon', 'build_icon.ico') }
           foreach ($n in 'Ochrona','Awizacje') {
             python -m PyInstaller --noconfirm --clean --onefile --windowed --name $n @icon --add-data "ui;ui" --add-data "assets;assets" --collect-all webview "$n.py"
-            if (!(Test-Path "dist/$n.exe") -and $icon.Count) {
-              Write-Host "::warning::Problem z ikoną - buduję $n.exe bez własnej ikony"
+            if (!(Test-Path "dist/$n.exe") -or !(HasManifest "dist/$n.exe")) {
+              Write-Host "::warning::$n.exe bez manifestu albo nie powstał - buduję ponownie bez własnej ikony"
+              Remove-Item "dist/$n.exe" -ErrorAction SilentlyContinue
               python -m PyInstaller --noconfirm --clean --onefile --windowed --name $n --add-data "ui;ui" --add-data "assets;assets" --collect-all webview "$n.py"
             }
             if (!(Test-Path "dist/$n.exe")) { throw "Nie utworzono dist/$n.exe" }
+            if (HasManifest "dist/$n.exe") { Write-Host "OK: $n.exe ma manifest Windows" } else { Write-Host "::warning::$n.exe nadal nie ma manifestu Windows" }
           }
           exit 0
 
