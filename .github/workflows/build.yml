@@ -26,6 +26,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           if (Test-Path requirements.txt) { python -m pip install -r requirements.txt } else { python -m pip install "pywebview>=5.0,<7" "pyinstaller>=6.0,<7" }
+          python -m pip install pillow   # PyInstaller uzywa go do przygotowania ikony EXE
 
       # Pliki moga lezec gdziekolwiek w repozytorium (np. wgrane luzem do glownego katalogu).
       # Ten krok znajduje je i układa tak, jak oczekuje program: ui\..., assets\...
@@ -54,11 +55,18 @@ jobs:
       - name: Buduj Ochrona.exe i Awizacje.exe
         shell: pwsh
         run: |
-          $icon = @(); if (Test-Path 'assets/sk.ico') { $icon = @('--icon', 'assets/sk.ico') }
+          $icon = @()
+          if (Test-Path 'assets/sk.ico') { $icon = @('--icon', 'assets/sk.ico') }
+          elseif (Test-Path 'assets/sk_icon.png') { $icon = @('--icon', 'assets/sk_icon.png') }
           foreach ($n in 'Ochrona','Awizacje') {
             python -m PyInstaller --noconfirm --clean --onefile --windowed --name $n @icon --add-data "ui;ui" --add-data "assets;assets" --collect-all webview "$n.py"
+            if (!(Test-Path "dist/$n.exe") -and $icon.Count) {
+              Write-Host "::warning::Problem z ikoną - buduję $n.exe bez własnej ikony"
+              python -m PyInstaller --noconfirm --clean --onefile --windowed --name $n --add-data "ui;ui" --add-data "assets;assets" --collect-all webview "$n.py"
+            }
             if (!(Test-Path "dist/$n.exe")) { throw "Nie utworzono dist/$n.exe" }
           }
+          exit 0
 
       - name: Spakuj
         shell: pwsh
